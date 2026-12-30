@@ -43,6 +43,7 @@ footer{max-width:1120px;margin:-60px auto 35px;padding:0 18px;color:var(--muted)
 body.teacher-mode{background:#fff}body.teacher-mode header,body.teacher-mode main,body.teacher-mode footer{display:none}
 body.teacher-mode .panel{position:static;right:auto;top:auto;width:100%;max-width:none;max-height:none;margin:0;border:0;border-radius:0;box-shadow:none;display:block;padding:24px}
 body.teacher-mode .panel h3{font-size:22px}
+body.student .teacher-only{display:none!important}
 .exlevel{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
 .exlevel select{font:inherit;border:1px solid #cbd6df;border-radius:8px;padding:6px 8px;background:#fff}
 .exopen{border:1px solid #bfe3d0;background:#f2fbf6}
@@ -52,9 +53,9 @@ body.teacher-mode .panel h3{font-size:22px}
 @media(max-width:650px){header{padding:0 12px}.header-right .desktop{display:none}.slide{min-height:520px;padding:23px 19px}main{margin:14px auto}.nav button{padding:10px 12px}}
 </style>
 </head>
-<body>
+<body class="student">
 <header><div class="brand">UNII <small>UNIVERSIDAD INTERNACIONAL DE INNOVACIÓN</small></div>
-<div class="header-right"><span><i class="status" id="dbdot"></i><span id="dbstatus">Conectando…</span></span><span class="desktop" id="roomlabel">CÁLCULO III · S01</span><a class="btnlink" id="teacherBtn" href="s01-complejos.html?teacher=1" target="_blank" rel="noopener">Panel docente</a></div></header>
+<div class="header-right"><span><i class="status" id="dbdot"></i><span id="dbstatus">Conectando…</span></span><span class="desktop" id="roomlabel">CÁLCULO III · S01</span><a class="btnlink teacher-only" id="teacherBtn" href="s01-complejos.html?teacher=1" target="_blank" rel="noopener">Panel docente</a></div></header>
 <main>
 <section class="slide hero active">
 <div class="kicker">Ingeniería aeroespacial y exploración del espacio · Tercer cuatrimestre</div>
@@ -162,7 +163,7 @@ body.teacher-mode .panel h3{font-size:22px}
 <h3>Bibliografía de consulta</h3><p>Churchill y Brown, <em>Variable compleja y aplicaciones</em>. Needham, <em>Visual Complex Analysis</em>. Ahlfors, <em>Complex Analysis</em>. Verificar edición y capítulos antes de citar en el trabajo formal.</p>
 <div class="callout"><strong>Próximo sábado · 16 de enero:</strong> funciones holomorfas, derivada compleja, condiciones de Cauchy–Riemann y funciones armónicas.</div></section>
 </main>
-<footer><div class="nav"><button id="prev" class="secondary">← Anterior</button><div class="progress"><span id="bar"></span></div><span class="counter" id="counter">1 / 18</span><button id="next">Siguiente →</button></div><p>Universidad Internacional de Innovación · Cálculo III · Ciclo 2701 · Material académico para uso de clase.</p></footer>
+<footer><div class="nav"><button id="prev" class="secondary">← Anterior</button><div class="progress"><span id="bar"></span></div><span class="counter" id="counter">1 / 18</span><button id="next" class="teacher-only">Siguiente →</button></div><p>Universidad Internacional de Innovación · Cálculo III · Ciclo 2701 · Material académico para uso de clase.</p></footer>
 
 <aside class="panel" id="teacherPanel"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Panel del docente</h3><button class="secondary" id="closePanel">✕</button></div>
 <p class="small muted">Inicia sesión con la cuenta institucional autorizada para abrir actividades y administrar la sala.</p>
@@ -201,9 +202,12 @@ let user=null, studentName="", isTeacher=false, slideIndex=0, votesUnsub=null, q
 const $=id=>document.getElementById(id), slides=[...document.querySelectorAll(".slide")];
 const roomRef=ref(db,ROOM_PATH);
 const roomChild=(name)=>ref(db,`${ROOM_PATH}/${name}`);
+const presenterMode=new URLSearchParams(location.search).get("presenter")==="1";
+if(presenterMode)document.body.classList.remove("student");
+let teacherSlide=0;
 const toast=m=>{$("toast").textContent=m;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",2800)};
 function renderMath(){if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:"\\(",right:"\\)",display:false},{left:"\\[",right:"\\]",display:true}],throwOnError:false});}
-function showSlide(i){slideIndex=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,j)=>s.classList.toggle("active",j===slideIndex));$("counter").textContent=`${slideIndex+1} / ${slides.length}`;$("bar").style.width=`${(slideIndex+1)/slides.length*100}%`; $("prev").disabled=slideIndex===0;$("next").disabled=slideIndex===slides.length-1;renderMath();if(isTeacher&&user)set(roomChild("currentSlide"),slideIndex).catch(e=>console.warn(e));}
+function showSlide(i){const limit=(isTeacher||presenterMode)?slides.length-1:teacherSlide;slideIndex=Math.max(0,Math.min(limit,i));slides.forEach((s,j)=>s.classList.toggle("active",j===slideIndex));$("counter").textContent=`${slideIndex+1} / ${slides.length}`;$("bar").style.width=`${(slideIndex+1)/slides.length*100}%`; $("prev").disabled=slideIndex===0;$("next").disabled=slideIndex>=limit;renderMath();if(isTeacher&&user)set(roomChild("currentSlide"),slideIndex).catch(e=>console.warn(e));}
 $("prev").onclick=()=>showSlide(slideIndex-1);$("next").onclick=()=>showSlide(slideIndex+1);
 document.addEventListener("keydown",e=>{if(e.key==="ArrowRight")showSlide(slideIndex+1);if(e.key==="ArrowLeft")showSlide(slideIndex-1)});
 function drawArgand(){const c=$("argand"),ctx=c.getContext("2d"),x=+$("xrange").value,y=+$("yrange").value,w=c.width,h=c.height,s=29,cx=w/2,cy=h/2;ctx.clearRect(0,0,w,h);ctx.strokeStyle="#e3eaf0";ctx.lineWidth=1;for(let k=-7;k<=7;k++){ctx.beginPath();ctx.moveTo(cx+k*s,0);ctx.lineTo(cx+k*s,h);ctx.stroke();ctx.beginPath();ctx.moveTo(0,cy+k*s);ctx.lineTo(w,cy+k*s);ctx.stroke()}ctx.strokeStyle="#607589";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,cy);ctx.lineTo(w,cy);ctx.moveTo(cx,0);ctx.lineTo(cx,h);ctx.stroke();function pt(a,b,color,label){ctx.fillStyle=color;ctx.beginPath();ctx.arc(cx+a*s,cy-b*s,6,0,Math.PI*2);ctx.fill();ctx.font="13px Manrope";ctx.fillText(label,cx+a*s+9,cy-b*s-9)}ctx.strokeStyle="#1d5d8f";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+x*s,cy-y*s);ctx.stroke();pt(x,y,"#1d5d8f","z");pt(x,-y,"#e8b34c","z̄");$("xout").textContent=x.toFixed(1);$("yout").textContent=y.toFixed(1);$("complexRead").innerHTML=`z=${x.toFixed(1)}${y<0?" − ":" + "}${Math.abs(y).toFixed(1)}i<br>\\(|z|=${Math.hypot(x,y).toFixed(3)}\\), \\(\\arg z=${Math.atan2(y,x).toFixed(3)}\\) rad`;renderMath();}
@@ -254,7 +258,7 @@ function listenLeaderboard(){onValue(roomChild("practice"),snap=>{let m={};Objec
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 $("closePanel").onclick=()=>$("teacherPanel").classList.remove("open");
 $("teacherLoginBtn").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("teacherEmail").value,$("teacherPass").value);$("teacherAuthMsg").textContent="Autenticación correcta."; }catch(e){$("teacherAuthMsg").textContent="No se pudo autenticar: "+e.message;}};
-onAuthStateChanged(auth,u=>{if(u){user=u;isTeacher=!!u.email&&u.email.toLowerCase()==="d.adrian.cerda@unii.edu.mx";if(isTeacher){$("teacherLogin").classList.add("hide");$("teacherTools").classList.remove("hide");listenTeacherData();initTeacherPanel();}else if(!u.isAnonymous){$("teacherAuthMsg").textContent="Cuenta sin autorización docente.";}}$("dbdot").style.background=u?"#32b77b":"#e5ad42";$("dbstatus").textContent=u?"Autenticado · RTDB":"Conectando…";});
+onAuthStateChanged(auth,u=>{if(u){user=u;isTeacher=!!u.email&&u.email.toLowerCase()==="d.adrian.cerda@unii.edu.mx";if(isTeacher){document.body.classList.remove("student");$("teacherLogin").classList.add("hide");$("teacherTools").classList.remove("hide");listenTeacherData();initTeacherPanel();}else if(!u.isAnonymous){$("teacherAuthMsg").textContent="Cuenta sin autorización docente.";}}$("dbdot").style.background=u?"#32b77b":"#e5ad42";$("dbstatus").textContent=u?"Autenticado · RTDB":"Conectando…";});
 function listenTeacherData(){onValue(roomChild("participants"),s=>{$("participants").innerHTML=Object.values(s.val()||{}).map(d=>`<p>${escapeHtml(d.name||"Alumno")}</p>`).join("")||"Sin participantes";});onValue(roomChild("pollVotes"),s=>{$("teacherVotes").textContent=`${Object.keys(s.val()||{}).length} votos registrados.`;});}
 $("openQuiz").onclick=async()=>{if(!isTeacher)return;let q=bank[0];try{await set(roomChild("live/quiz"),{open:true,exerciseId:"r1",level:1,title:"Reto de números complejos",question:q[0],options:q.slice(1,5),openedAt:serverTimestamp()});await update(roomRef,{quizOpen:true,updatedAt:serverTimestamp()});toast("Actividad abierta.");}catch(e){toast("Error: "+e.message)}};
 $("closeQuiz").onclick=async()=>{if(!isTeacher)return;await update(roomChild("live/quiz"),{open:false});await update(roomRef,{quizOpen:false,updatedAt:serverTimestamp()});toast("Actividad cerrada.");};
@@ -295,7 +299,7 @@ $("downloadQR").onclick=()=>{
 };
 // El QR se construye al cargar la página y no depende de Firebase ni de iniciar la sala.
 generateAccessQR();
-async function init(){try{if(!auth.currentUser)await signInAnonymously(auth);user=auth.currentUser;listenVotes();onValue(roomChild("currentSlide"),s=>{const idx=s.val();if(!isTeacher&&typeof idx==="number")showSlide(idx);});}catch(e){$("dbstatus").textContent="Revisa reglas de Firebase";$("joinStatus").textContent=e.message;console.error(e)}}
+async function init(){try{if(!auth.currentUser)await signInAnonymously(auth);user=auth.currentUser;listenVotes();onValue(roomChild("currentSlide"),s=>{const idx=s.val();if(typeof idx!=="number")return;teacherSlide=idx;if(!isTeacher&&!presenterMode)showSlide(idx);});}catch(e){$("dbstatus").textContent="Revisa reglas de Firebase";$("joinStatus").textContent=e.message;console.error(e)}}
 init();
 
 // ---------- Ventana dedicada del panel docente (?teacher=1) ----------
