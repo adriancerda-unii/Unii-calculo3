@@ -44,6 +44,9 @@ body.teacher-mode{background:#fff}body.teacher-mode header,body.teacher-mode mai
 body.teacher-mode .panel{position:static;right:auto;top:auto;width:100%;max-width:none;max-height:none;margin:0;border:0;border-radius:0;box-shadow:none;display:block;padding:24px}
 body.teacher-mode .panel h3{font-size:22px}
 body.student .teacher-only{display:none!important}
+.gate{position:fixed;inset:0;background:#10263fd9;display:flex;align-items:center;justify-content:center;z-index:40;padding:18px}
+.gate-card{background:#fff;border-radius:16px;padding:26px;max-width:420px;width:100%}
+.gate-card input{width:100%;margin:10px 0}
 .exlevel{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
 .exlevel select{font:inherit;border:1px solid #cbd6df;border-radius:8px;padding:6px 8px;background:#fff}
 .exopen{border:1px solid #bfe3d0;background:#f2fbf6}
@@ -187,7 +190,9 @@ body.student .teacher-only{display:none!important}
 <button id="newRoom" class="secondary">Nueva sala</button>
 <button id="teacherLogout" class="secondary">Cerrar sesión docente</button>
 </div>
-</aside><div id="toast"></div>
+</aside>
+<div id="gate" class="gate hide"><div class="gate-card"><h2>Entra a la sesión</h2><p>Escribe tu nombre completo para participar y seguir la clase.</p><input id="gateName" placeholder="Nombre y apellido"><button id="gateBtn">Entrar</button><p id="gateMsg" class="small muted"></p></div></div>
+<div id="toast"></div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
@@ -258,7 +263,7 @@ function listenLeaderboard(){onValue(roomChild("practice"),snap=>{let m={};Objec
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 $("closePanel").onclick=()=>$("teacherPanel").classList.remove("open");
 $("teacherLoginBtn").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("teacherEmail").value,$("teacherPass").value);$("teacherAuthMsg").textContent="Autenticación correcta."; }catch(e){$("teacherAuthMsg").textContent="No se pudo autenticar: "+e.message;}};
-onAuthStateChanged(auth,u=>{if(u){user=u;isTeacher=!!u.email&&u.email.toLowerCase()==="d.adrian.cerda@unii.edu.mx";if(isTeacher){document.body.classList.remove("student");$("teacherLogin").classList.add("hide");$("teacherTools").classList.remove("hide");listenTeacherData();initTeacherPanel();}else if(!u.isAnonymous){$("teacherAuthMsg").textContent="Cuenta sin autorización docente.";}}$("dbdot").style.background=u?"#32b77b":"#e5ad42";$("dbstatus").textContent=u?"Autenticado · RTDB":"Conectando…";});
+onAuthStateChanged(auth,u=>{if(u){user=u;isTeacher=!!u.email&&u.email.toLowerCase()==="d.adrian.cerda@unii.edu.mx";if(isTeacher){document.body.classList.remove("student");if(presenterMode)set(roomChild("currentSlide"),slideIndex).catch(e=>console.warn(e));$("teacherLogin").classList.add("hide");$("teacherTools").classList.remove("hide");listenTeacherData();initTeacherPanel();}else if(!u.isAnonymous){$("teacherAuthMsg").textContent="Cuenta sin autorización docente.";}}$("dbdot").style.background=u?"#32b77b":"#e5ad42";$("dbstatus").textContent=u?"Autenticado · RTDB":"Conectando…";if(u)maybeShowGate();});
 function listenTeacherData(){onValue(roomChild("participants"),s=>{$("participants").innerHTML=Object.values(s.val()||{}).map(d=>`<p>${escapeHtml(d.name||"Alumno")}</p>`).join("")||"Sin participantes";});onValue(roomChild("pollVotes"),s=>{$("teacherVotes").textContent=`${Object.keys(s.val()||{}).length} votos registrados.`;});}
 $("openQuiz").onclick=async()=>{if(!isTeacher)return;let q=bank[0];try{await set(roomChild("live/quiz"),{open:true,exerciseId:"r1",level:1,title:"Reto de números complejos",question:q[0],options:q.slice(1,5),openedAt:serverTimestamp()});await update(roomRef,{quizOpen:true,updatedAt:serverTimestamp()});toast("Actividad abierta.");}catch(e){toast("Error: "+e.message)}};
 $("closeQuiz").onclick=async()=>{if(!isTeacher)return;await update(roomChild("live/quiz"),{open:false});await update(roomRef,{quizOpen:false,updatedAt:serverTimestamp()});toast("Actividad cerrada.");};
@@ -299,6 +304,20 @@ $("downloadQR").onclick=()=>{
 };
 // El QR se construye al cargar la página y no depende de Firebase ni de iniciar la sala.
 generateAccessQR();
+function maybeShowGate(){
+  const teacherWin=new URLSearchParams(location.search).get("teacher")==="1";
+  if(isTeacher||presenterMode||teacherWin||$("joinBtn").disabled)return;
+  $("gate").classList.remove("hide");
+}
+$("gateBtn").onclick=async()=>{
+  const n=$("gateName").value.trim();
+  if(n.length<3){$("gateMsg").textContent="Escribe tu nombre completo.";return}
+  $("gateMsg").textContent="Entrando…";
+  $("studentName").value=n;
+  await join();
+  if($("joinBtn").disabled){$("gate").classList.add("hide");}
+  else{$("gateMsg").textContent="No se pudo entrar. Revisa tu conexión e inténtalo de nuevo.";}
+};
 async function init(){try{if(!auth.currentUser)await signInAnonymously(auth);user=auth.currentUser;listenVotes();onValue(roomChild("currentSlide"),s=>{const idx=s.val();if(typeof idx!=="number")return;teacherSlide=idx;if(!isTeacher&&!presenterMode)showSlide(idx);});}catch(e){$("dbstatus").textContent="Revisa reglas de Firebase";$("joinStatus").textContent=e.message;console.error(e)}}
 init();
 
