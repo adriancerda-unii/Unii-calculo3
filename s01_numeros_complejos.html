@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cálculo III · Sesión 1 · UNII</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<style>
+:root{--navy:#10263f;--blue:#1d5d8f;--cyan:#53c5d7;--gold:#e8b34c;--paper:#f4f6f8;--ink:#172435;--muted:#667789;--line:#dce3e9;--white:#fff;--green:#18865b;--red:#b84b4b}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Manrope,system-ui,sans-serif}
+header{height:64px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:10}
+.brand{font-weight:800;letter-spacing:.02em}.brand small{display:block;color:#b7c9d9;font-size:10px;font-weight:500;letter-spacing:.14em}
+.header-right{display:flex;align-items:center;gap:12px;font-size:12px}.status{width:9px;height:9px;border-radius:50%;background:#e5ad42;display:inline-block;margin-right:5px}
+main{max-width:1120px;margin:28px auto;padding:0 18px 80px}.slide{display:none;background:#fff;border:1px solid var(--line);border-radius:18px;min-height:590px;padding:clamp(24px,4vw,52px);box-shadow:0 12px 35px #1724350b}.slide.active{display:block}
+.kicker{font:500 11px 'DM Mono';letter-spacing:.12em;text-transform:uppercase;color:var(--blue);margin-bottom:16px}
+h1{font-size:clamp(34px,5vw,58px);line-height:1.04;letter-spacing:-.045em;color:var(--navy);margin:10px 0 18px}
+h2{font-size:clamp(27px,3vw,38px);line-height:1.15;color:var(--navy);letter-spacing:-.03em;margin:8px 0 22px}
+h3{font-size:18px;color:var(--blue);margin:22px 0 9px}
+p,li{font-size:16px;line-height:1.7}.lead{font-size:19px;color:#536477;max-width:820px}.muted{color:var(--muted)}.meta{font:12px 'DM Mono';color:#61778b;line-height:2}
+.hero{background:linear-gradient(125deg,#10263f,#174b70 65%,#1d7891);color:white;overflow:hidden;position:relative}
+.hero h1,.hero h2{color:white}.hero .kicker{color:#a9e7ef}.hero .lead{color:#d9e8f1}.hero:after{content:"ℂ";position:absolute;right:7%;top:2%;font-size:250px;color:#ffffff0c;font-weight:800}
+.pill{display:inline-block;border:1px solid #ffffff55;border-radius:99px;padding:7px 12px;font:11px 'DM Mono';margin:5px 5px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:22px 0}
+.card{background:#f5f8fa;border:1px solid var(--line);border-radius:13px;padding:18px}.card strong{color:var(--navy)}.card p{font-size:14px;margin-bottom:0}
+.formula{background:#f1f6f9;border-left:4px solid var(--cyan);border-radius:8px;padding:18px 20px;margin:18px 0;overflow-x:auto;font-size:18px}
+.callout{padding:15px 18px;background:#fff8e9;border:1px solid #f0dfb8;border-radius:10px;margin:18px 0}
+.steps{counter-reset:s;padding:0;list-style:none}.steps li{counter-increment:s;position:relative;padding:8px 0 8px 48px}.steps li:before{content:counter(s);position:absolute;left:0;top:8px;background:var(--navy);color:white;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:13px 'DM Mono'}
+table{border-collapse:collapse;width:100%;margin:18px 0;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:12px;text-align:left}th{background:#edf3f7;color:var(--navy)}
+button,input{font:inherit}button{border:0;border-radius:9px;background:var(--blue);color:#fff;padding:11px 16px;cursor:pointer;font-weight:700}button.secondary{background:#e8eef3;color:var(--navy)}button.gold{background:var(--gold);color:#2e2a20}button:disabled{opacity:.4;cursor:not-allowed}
+input{border:1px solid #cbd6df;border-radius:8px;padding:11px 12px;max-width:100%}.option{display:block;text-align:left;background:#f3f6f8;color:var(--ink);border:1px solid var(--line);width:100%;margin:9px 0;padding:14px 16px}.option:hover{border-color:var(--blue)}.option.selected{border:2px solid var(--blue);background:#edf6fb}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-top:16px;gap:12px}.progress{height:4px;background:#dce5eb;flex:1;border-radius:8px;overflow:hidden}.progress span{display:block;height:100%;background:var(--cyan);width:0}
+.counter{font:12px 'DM Mono';color:var(--muted);min-width:72px;text-align:center}
+canvas{max-width:100%;background:#fbfdfe;border:1px solid var(--line);border-radius:12px}
+footer{max-width:1120px;margin:-60px auto 35px;padding:0 18px;color:var(--muted);font-size:12px}
+.panel{position:fixed;right:18px;top:78px;width:min(390px,calc(100vw - 36px));max-height:82vh;overflow:auto;background:white;border:1px solid var(--line);border-radius:15px;padding:20px;box-shadow:0 18px 55px #10263f33;z-index:30;display:none}.panel.open{display:block}
+.small{font-size:12px}.good{color:var(--green)}.bad{color:var(--red)}.hide{display:none!important}
+.btnlink{display:inline-block;border-radius:9px;background:#e8eef3;color:var(--navy);padding:11px 16px;font-weight:700;text-decoration:none;font-size:13px}
+body.teacher-mode{background:#fff}body.teacher-mode header,body.teacher-mode main,body.teacher-mode footer{display:none}
+body.teacher-mode .panel{position:static;right:auto;top:auto;width:100%;max-width:none;max-height:none;margin:0;border:0;border-radius:0;box-shadow:none;display:block;padding:24px}
+body.teacher-mode .panel h3{font-size:22px}
+.exlevel{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.exlevel select{font:inherit;border:1px solid #cbd6df;border-radius:8px;padding:6px 8px;background:#fff}
+.exopen{border:1px solid #bfe3d0;background:#f2fbf6}
+.exrow{padding:12px;border:1px solid var(--line);border-radius:11px;margin-bottom:10px;background:#f8fbfd}
+.exrow h5{margin:0 0 4px;font-size:14px;color:var(--navy)}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:white;padding:11px 17px;border-radius:10px;display:none;z-index:50}
+@media(max-width:650px){header{padding:0 12px}.header-right .desktop{display:none}.slide{min-height:520px;padding:23px 19px}main{margin:14px auto}.nav button{padding:10px 12px}}
+</style>
+</head>
+<body>
+<header><div class="brand">UNII <small>UNIVERSIDAD INTERNACIONAL DE INNOVACIÓN</small></div>
+<div class="header-right"><span><i class="status" id="dbdot"></i><span id="dbstatus">Conectando…</span></span><span class="desktop" id="roomlabel">CÁLCULO III · S01</span><a class="btnlink" id="teacherBtn" href="s01-complejos.html?teacher=1" target="_blank" rel="noopener">Panel docente</a></div></header>
+<main>
+<section class="slide hero active">
+<div class="kicker">Ingeniería aeroespacial y exploración del espacio · Tercer cuatrimestre</div>
+<h1>Cálculo en<br>variable compleja</h1><p class="lead">Números complejos, geometría del plano de Argand y primeras herramientas del análisis complejo.</p>
+<div class="formula" style="background:#ffffff15;border-color:#53c5d7;color:white">\(z=x+iy,\quad i^2=-1,\quad e^{i\theta}=\cos\theta+i\operatorname{sen}\theta\)</div>
+<p><span class="pill">SESIÓN 1 DE 7</span><span class="pill">SÁBADO 9 DE ENERO DE 2027</span><span class="pill">08:30–10:00 h</span></p>
+<p class="meta" style="color:#d4e4ef">LID0312 · Universidad Internacional de Innovación<br>Dr. Jesús Adrián Cerda Rodríguez</p>
+</section>
+
+<section class="slide">
+<div class="kicker">Acceso y participación</div><h2>📱 Participa en la sesión</h2>
+<p>Escanea el código QR desde tu celular. También puedes abrir el enlace de alumno que aparece debajo del código.</p>
+<div class="grid"><div class="card" style="text-align:center"><canvas id="qr" width="210" height="210" aria-label="Código QR para entrar a la sesión"></canvas><p class="small" id="qrhint">Preparando código de acceso…</p><p class="small"><a id="studentLink" href="https://adriancerda-unii.github.io/CalculoIII_unii/s01-complejos.html" target="_blank" rel="noopener">Abrir enlace de alumno</a></p><button id="downloadQR" class="secondary" type="button">Descargar QR (PNG)</button></div><div class="card"><strong>Identificación del estudiante</strong><p>Ingresa tu nombre para registrar respuestas y participación.</p><input id="studentName" placeholder="Nombre y apellido"><p><button id="joinBtn">Entrar a la sesión</button></p><p class="small muted" id="joinStatus">Se utilizará autenticación anónima de Firebase.</p></div></div>
+<div class="callout">La vista de estudiante recibe las actividades que el docente abre desde su panel. No compartas el enlace del panel docente.</div>
+</section>
+
+<section class="slide"><div class="kicker">Aprendizajes esperados</div><h2>Objetivos de la sesión</h2>
+<div class="grid"><div class="card"><strong>01 · Representar</strong><p>Interpretar un número complejo como punto y vector en el plano de Argand.</p></div><div class="card"><strong>02 · Operar</strong><p>Calcular conjugado, módulo, argumento, inverso y distancia entre complejos.</p></div><div class="card"><strong>03 · Transformar</strong><p>Convertir entre forma binómica, trigonométrica y exponencial.</p></div><div class="card"><strong>04 · Aplicar</strong><p>Usar la forma polar para productos, cocientes, potencias y raíces.</p></div></div>
+<p class="muted">Ruta de 90 minutos: encuadre y diagnóstico (8 min), desarrollo conceptual y ejemplos (48 min), práctica guiada (20 min), síntesis y tarea (14 min).</p></section>
+
+<section class="slide"><div class="kicker">Diagnóstico</div><h2>📊 Encuesta rápida</h2>
+<p>Si \(z=1+i\), ¿cuál es el valor de \(z^2\)?</p><div id="pollOptions"></div><p id="pollMsg" class="small muted">Selecciona una opción. El resultado se comparte con el grupo.</p><button id="pollSend">Enviar voto</button><div id="pollResults" class="grid"></div></section>
+
+<section class="slide"><div class="kicker">Panorama del curso</div><h2>¿Qué estudiaremos en Cálculo III?</h2>
+<p>El programa articula análisis complejo, ecuaciones diferenciales, ecuaciones en derivadas parciales, álgebra lineal, cálculo vectorial y herramientas de análisis matemático avanzado.</p>
+<div class="grid"><div class="card"><strong>I. Variable compleja</strong><p>Holomorfía, Cauchy, series y residuos.</p></div><div class="card"><strong>II. EDO</strong><p>Ecuaciones de primer y segundo orden, series y Fourier.</p></div><div class="card"><strong>III. EDP</strong><p>Calor, onda, Laplace y separación de variables.</p></div><div class="card"><strong>IV–V. Álgebra y cálculo vectorial</strong><p>Espacios, transformaciones, eigenvalores, gradiente e integrales.</p></div><div class="card"><strong>VI. Análisis avanzado</strong><p>Fourier, Laplace, señales y sistemas.</p></div></div>
+<div class="callout">Evaluación del programa: participación activa 30 %, productos y proyectos 40 %, examen 30 %.</div></section>
+
+<section class="slide"><div class="kicker">1.1 · Repaso de números complejos</div><h2>Un complejo es un punto del plano</h2>
+<p>Un número complejo tiene la forma \(z=x+iy\), con \(x,y\in\mathbb R\) e \(i^2=-1\). La parte real es \(x\) y la parte imaginaria es \(y\).</p>
+<div class="formula">\(\operatorname{Re}(z)=x,\quad \operatorname{Im}(z)=y,\quad \bar z=x-iy\)</div>
+<p>El conjugado refleja el punto respecto del eje real. El módulo mide la distancia al origen:</p><div class="formula">\(|z|=\sqrt{x^2+y^2},\qquad z\bar z=|z|^2\)</div>
+<p>La distancia entre dos complejos \(z,w\) es \(|z-w|\). Por ello, discos y circunferencias del plano complejo son regiones geométricas ordinarias.</p>
+<div class="callout">En aplicaciones: una pareja \((x,y)\) puede representar una posición planar, mientras que el módulo y el argumento describen magnitud y orientación.</div></section>
+
+<section class="slide"><div class="kicker">Exploración geométrica</div><h2>Plano de Argand interactivo</h2>
+<p>Mueve los controles para cambiar \(z=x+iy\). Observa el punto, su conjugado y el módulo.</p>
+<div class="grid"><div class="card"><label>Parte real x <input type="range" id="xrange" min="-5" max="5" step=".1" value="3"></label><output id="xout">3.0</output><br><label>Parte imaginaria y <input type="range" id="yrange" min="-5" max="5" step=".1" value="2"></label><output id="yout">2.0</output><div id="complexRead" class="formula"></div></div><div class="card"><canvas id="argand" width="480" height="340"></canvas></div></div></section>
+
+<section class="slide"><div class="kicker">1.1 · Operaciones</div><h2>Álgebra de números complejos</h2>
+<p>Las operaciones se reducen a las reglas algebraicas usuales y a la identidad \(i^2=-1\).</p>
+<table><tr><th>Operación</th><th>Regla</th><th>Interpretación</th></tr><tr><td>Suma</td><td>\((a+bi)+(c+di)=(a+c)+(b+d)i\)</td><td>Suma vectorial</td></tr><tr><td>Producto</td><td>\((a+bi)(c+di)=(ac-bd)+(ad+bc)i\)</td><td>Escala y rota</td></tr><tr><td>Conjugado</td><td>\(\overline{a+bi}=a-bi\)</td><td>Reflexión</td></tr><tr><td>Inverso</td><td>\(\dfrac1z=\dfrac{\bar z}{|z|^2}\), \(z\ne0\)</td><td>Recíproco multiplicativo</td></tr></table>
+<div class="formula">\(\frac{a+bi}{c+di}=\frac{(a+bi)(c-di)}{c^2+d^2}\quad(c+di\ne0)\)</div></section>
+
+<section class="slide"><div class="kicker">1.1 · Ejemplo resuelto</div><h2>Ejemplo 1 · Cociente y conjugado</h2>
+<p>Calcula \(z=\dfrac{3+2i}{1-i}\), y determina \(\bar z\) y \(|z|\).</p>
+<ol class="steps"><li>Multiplica numerador y denominador por el conjugado del denominador: \(\dfrac{(3+2i)(1+i)}{(1-i)(1+i)}\).</li><li>Desarrolla: \((3+2i)(1+i)=3+3i+2i+2i^2=1+5i\).</li><li>El denominador es \(1-i^2=2\). Por tanto, \(z=\dfrac12+\dfrac52i\).</li><li>Conjugado: \(\bar z=\dfrac12-\dfrac52i\). Módulo: \(|z|=\sqrt{\frac14+\frac{25}{4}}=\dfrac{\sqrt{26}}2\).</li></ol>
+<div class="callout"><strong>Verificación:</strong> \(z\bar z=\dfrac{26}{4}=\dfrac{13}{2}=|z|^2\).</div></section>
+
+<section class="slide"><div class="kicker">1.1 · Forma polar</div><h2>Forma trigonométrica y argumento</h2>
+<p>Para \(z\ne0\), su módulo es \(r=|z|\) y un argumento \(\theta\) satisface \(x=r\cos\theta\), \(y=r\operatorname{sen}\theta\).</p>
+<div class="formula">\(z=r(\cos\theta+i\operatorname{sen}\theta)\)</div>
+<p>El argumento debe determinarse atendiendo al cuadrante. La función \(\arctan(y/x)\), por sí sola, no resuelve el problema en todos los cuadrantes.</p>
+<table><tr><th>Cuadrante</th><th>Signos</th><th>Corrección desde \(\arctan(y/x)\)</th></tr><tr><td>I</td><td>\(x&gt;0,y&gt;0\)</td><td>Ángulo positivo</td></tr><tr><td>II</td><td>\(x&lt;0,y&gt;0\)</td><td>Sumar \(\pi\)</td></tr><tr><td>III</td><td>\(x&lt;0,y&lt;0\)</td><td>Sumar \(\pi\) (o usar ángulo negativo equivalente)</td></tr><tr><td>IV</td><td>\(x&gt;0,y&lt;0\)</td><td>Ángulo negativo</td></tr></table>
+<p>El argumento principal se toma en \((-\pi,\pi]\).</p></section>
+
+<section class="slide"><div class="kicker">Laboratorio</div><h2>Calculadora de módulo y argumento</h2>
+<p>Introduce las coordenadas y compara el resultado con el cuadrante.</p>
+<div class="grid"><div class="card"><label>x <input id="calcx" type="number" value="-1" step=".1"></label><br><label>y <input id="calcy" type="number" value="1.7320508" step=".1"></label><p><button id="calcComplex">Calcular</button></p></div><div class="card"><div id="calcResult" class="formula">\(r=2,\;\theta=2\pi/3\)</div></div></div>
+<p class="muted small">El resultado angular se presenta en radianes y grados. Para el origen, el argumento no está definido.</p></section>
+
+<section class="slide"><div class="kicker">1.1 · Fórmula de Euler</div><h2>La forma exponencial</h2>
+<p>La identidad de Euler establece:</p><div class="formula">\(e^{i\theta}=\cos\theta+i\operatorname{sen}\theta\)</div>
+<p>Por tanto, \(z=re^{i\theta}\). Esta representación hace transparentes las operaciones multiplicativas:</p><div class="formula">\(z_1z_2=r_1r_2e^{i(\theta_1+\theta_2)},\qquad \frac{z_1}{z_2}=\frac{r_1}{r_2}e^{i(\theta_1-\theta_2)}\)</div>
+<p>Multiplicar por \(e^{i\phi}\) rota un vector un ángulo \(\phi\); multiplicar por un real positivo \(r\) cambia su escala.</p>
+<div class="callout">En navegación y dinámica planar, esta codificación permite representar de forma compacta una magnitud y una fase.</div></section>
+
+<section class="slide"><div class="kicker">1.1 · Potencias</div><h2>Teorema de De Moivre</h2>
+<p>Si \(z=re^{i\theta}\), entonces para \(n\in\mathbb Z\):</p><div class="formula">\((re^{i\theta})^n=r^ne^{in\theta}\)</div>
+<p>Ejemplo: calcula \((1+i)^8\).</p><ol class="steps"><li>\(1+i=\sqrt2e^{i\pi/4}\).</li><li>\((1+i)^8=(\sqrt2)^8e^{i2\pi}=16\).</li><li>El resultado es real positivo porque el argumento final es una vuelta completa.</li></ol>
+<p>La potencia multiplica el argumento por \(n\), mientras eleva el módulo a la potencia \(n\).</p></section>
+
+<section class="slide"><div class="kicker">1.1 · Ejemplo resuelto</div><h2>Ejemplo 2 · Raíces cúbicas de \(8i\)</h2>
+<p>Resolver \(z^3=8i\).</p><ol class="steps"><li>Escribe \(8i=8e^{i(\pi/2+2k\pi)}\).</li><li>Si \(z=re^{i\theta}\), entonces \(r^3=8\), de donde \(r=2\), y \(3\theta=\pi/2+2k\pi\).</li><li>\(\theta_k=\pi/6+2k\pi/3\), para \(k=0,1,2\).</li><li>Las raíces son \(\sqrt3+i\), \(-\sqrt3+i\) y \(-2i\).</li></ol>
+<div class="callout">Las tres raíces se ubican sobre la circunferencia \(|z|=2\) y están separadas por \(120^\circ\): forman un triángulo equilátero.</div></section>
+
+<section class="slide"><div class="kicker">Aplicación aeroespacial</div><h2>Fase y rotación en una señal</h2>
+<p>Una señal armónica puede expresarse como la parte real de un fasor complejo:</p><div class="formula">\(s(t)=A\cos(\omega t+\phi)=\operatorname{Re}\{Ae^{i\phi}e^{i\omega t}\}\)</div>
+<p>El factor complejo \(Ae^{i\phi}\) codifica amplitud y fase inicial. El factor \(e^{i\omega t}\) describe la evolución angular.</p>
+<div class="grid"><div class="card"><strong>Amplitud</strong><p>\(A\): magnitud de la señal.</p></div><div class="card"><strong>Fase</strong><p>\(\phi\): desplazamiento angular inicial.</p></div><div class="card"><strong>Frecuencia angular</strong><p>\(\omega\): rapidez de cambio de fase, en rad/s.</p></div></div>
+<p>Esta notación será útil al estudiar vibraciones, respuesta de sistemas y transformadas.</p></section>
+
+<section class="slide"><div class="kicker">Práctica guiada</div><h2>🎯 Ejercicio para la clase</h2>
+<p>Encuentra las cuatro raíces cuartas de \(-16\), exprésalas en forma binómica y describe su distribución geométrica.</p>
+<div class="callout"><strong>Pista:</strong> \(-16=16e^{i(\pi+2k\pi)}\). El módulo de cada raíz es \(2\).</div>
+<button id="showRootSolution" class="secondary">Revelar solución</button><div id="rootSolution" class="hide formula">\(\theta_k=\frac{\pi}{4}+\frac{k\pi}{2}\), \(k=0,1,2,3\).<br>Raíces: \(\sqrt2+i\sqrt2,\;-\sqrt2+i\sqrt2,\;-\sqrt2-i\sqrt2,\;\sqrt2-i\sqrt2\).<br>Forman un cuadrado inscrito en \(|z|=2\).</div>
+<p>Después, explica por qué no puede haber una quinta raíz distinta.</p></section>
+
+<section class="slide"><div class="kicker">Reto individual</div><h2>Comprueba tu comprensión</h2>
+<p>Responde el banco de práctica. En modo conectado, tus respuestas y aciertos se registran en la sala.</p>
+<div id="quizArea"><p class="muted">Únete a la sesión para registrar tu participación.</p></div>
+<div class="grid"><div class="card"><strong>Tu puntuación</strong><div id="score" style="font-size:34px;color:var(--blue);font-weight:800">0</div><span class="small muted">puntos</span></div><div class="card"><strong>Progreso</strong><div id="quizProgress">0 de 25 reactivos</div></div></div></section>
+
+<section class="slide"><div class="kicker">Síntesis</div><h2>Errores frecuentes y resumen</h2>
+<div class="grid"><div class="card"><strong>Argumento incorrecto</strong><p>No determinar el cuadrante antes de fijar el ángulo.</p></div><div class="card"><strong>Confundir módulo y argumento</strong><p>El módulo es no negativo; el argumento es angular y multivaluado.</p></div><div class="card"><strong>Perder soluciones</strong><p>Al extraer raíces, incluir todos los valores de \(k=0,\ldots,n-1\).</p></div><div class="card"><strong>Operar en forma binómica sin simplificar</strong><p>Usar \(i^2=-1\) y el conjugado para cocientes.</p></div></div>
+<p>Ideas clave: el plano complejo es un plano geométrico; la forma polar simplifica productos, cocientes, potencias y raíces; la fórmula de Euler conecta trigonometría y exponenciales.</p></section>
+
+<section class="slide"><div class="kicker">Cierre</div><h2>☁️ Nube de palabras</h2>
+<p>Escribe un concepto, una duda o una idea que te llevas de la sesión.</p><div class="grid"><input id="wordInput" placeholder="Ej. argumento principal"><button id="wordSend">Enviar a la nube</button></div><div id="wordCloud" class="grid"></div>
+<h3>🏆 Podio de aciertos</h3><div id="leaderboard" class="card">Aún no hay resultados registrados.</div></section>
+
+<section class="slide"><div class="kicker">Trabajo autónomo</div><h2>Tarea 1 · Números complejos</h2>
+<ol><li>Calcula módulo, argumento principal y conjugado de \(z=-2+2\sqrt3\,i\).</li><li>Expresa \(z=1-i\sqrt3\) en forma exponencial y calcula \(z^6\).</li><li>Resuelve \(w^5=32e^{i\pi}\) y representa geométricamente sus cinco raíces.</li><li>Demuestra que \(|zw|=|z||w|\) para \(z,w\in\mathbb C\).</li><li>Modela una señal \(s(t)=4\cos(3t+\pi/6)\) mediante notación compleja e identifica amplitud, frecuencia y fase.</li></ol>
+<p><strong>Entrega:</strong> procedimiento completo, representación gráfica de un ejercicio y breve interpretación aplicada. La actividad prepara la sesión 2.</p>
+<h3>Bibliografía de consulta</h3><p>Churchill y Brown, <em>Variable compleja y aplicaciones</em>. Needham, <em>Visual Complex Analysis</em>. Ahlfors, <em>Complex Analysis</em>. Verificar edición y capítulos antes de citar en el trabajo formal.</p>
+<div class="callout"><strong>Próximo sábado · 16 de enero:</strong> funciones holomorfas, derivada compleja, condiciones de Cauchy–Riemann y funciones armónicas.</div></section>
+</main>
+<footer><div class="nav"><button id="prev" class="secondary">← Anterior</button><div class="progress"><span id="bar"></span></div><span class="counter" id="counter">1 / 18</span><button id="next">Siguiente →</button></div><p>Universidad Internacional de Innovación · Cálculo III · Ciclo 2701 · Material académico para uso de clase.</p></footer>
+
+<aside class="panel" id="teacherPanel"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Panel del docente</h3><button class="secondary" id="closePanel">✕</button></div>
+<p class="small muted">Inicia sesión con la cuenta institucional autorizada para abrir actividades y administrar la sala.</p>
+<div id="teacherLogin"><input id="teacherEmail" type="email" placeholder="Correo institucional"><p><input id="teacherPass" type="password" placeholder="Contraseña"></p><button id="teacherLoginBtn">Iniciar sesión docente</button><p id="teacherAuthMsg" class="small"></p></div>
+<div id="teacherTools" class="hide">
+<p class="good small">Sesión docente autenticada.</p>
+<h4>Sesión de clase</h4>
+<p id="sessionStatus" class="small muted">Sesión abierta.</p>
+<button id="closeSession" class="secondary" style="width:100%">Cerrar sesión de clase</button>
+<hr>
+<h4>Retos en vivo</h4>
+<button id="openQuiz" class="gold">Abrir reto en vivo</button> <button id="closeQuiz" class="secondary">Cerrar reto</button>
+<hr>
+<h4>Ejercicios y retos</h4>
+<p class="small muted">Elige el nivel y abre o cierra cada reto para los estudiantes.</p>
+<div id="exercisesList" style="margin-top:10px"></div>
+<hr>
+<p><strong>Participantes</strong></p><div id="participants">—</div>
+<p><strong>Votos</strong></p><div id="teacherVotes">—</div>
+<hr>
+<button id="newRoom" class="secondary">Nueva sala</button>
+<button id="teacherLogout" class="secondary">Cerrar sesión docente</button>
+</div>
+</aside><div id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, signInAnonymously, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getDatabase, ref, set, update, push, onValue, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+const firebaseConfig={apiKey:"AIzaSyD0Zr9Bk8H97QjrPvRkV4Cio01VGJHml4Y",authDomain:"calculo3-clases.firebaseapp.com",projectId:"calculo3-clases",storageBucket:"calculo3-clases.firebasestorage.app",messagingSenderId:"322757574254",appId:"1:322757574254:web:eb7bbf859e494a65dc307f"};
+const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getDatabase(app);
+const COURSE="calculo-iii", SESSION="s01", ROOM_ID="calculo-iii-2701-s01";
+const ROOM_PATH=`${COURSE}/salas/${SESSION}`;
+let user=null, studentName="", isTeacher=false, slideIndex=0, votesUnsub=null, quizUnsub=null, roomUnsub=null, answersUnsub=null, quizItems=[], qIndex=0, score=0, voted=false;
+const $=id=>document.getElementById(id), slides=[...document.querySelectorAll(".slide")];
+const roomRef=ref(db,ROOM_PATH);
+const roomChild=(name)=>ref(db,`${ROOM_PATH}/${name}`);
+const toast=m=>{$("toast").textContent=m;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",2800)};
+function renderMath(){if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:"\\(",right:"\\)",display:false},{left:"\\[",right:"\\]",display:true}],throwOnError:false});}
+function showSlide(i){slideIndex=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,j)=>s.classList.toggle("active",j===slideIndex));$("counter").textContent=`${slideIndex+1} / ${slides.length}`;$("bar").style.width=`${(slideIndex+1)/slides.length*100}%`; $("prev").disabled=slideIndex===0;$("next").disabled=slideIndex===slides.length-1;renderMath();}
+$("prev").onclick=()=>showSlide(slideIndex-1);$("next").onclick=()=>showSlide(slideIndex+1);
+document.addEventListener("keydown",e=>{if(e.key==="ArrowRight")showSlide(slideIndex+1);if(e.key==="ArrowLeft")showSlide(slideIndex-1)});
+function drawArgand(){const c=$("argand"),ctx=c.getContext("2d"),x=+$("xrange").value,y=+$("yrange").value,w=c.width,h=c.height,s=29,cx=w/2,cy=h/2;ctx.clearRect(0,0,w,h);ctx.strokeStyle="#e3eaf0";ctx.lineWidth=1;for(let k=-7;k<=7;k++){ctx.beginPath();ctx.moveTo(cx+k*s,0);ctx.lineTo(cx+k*s,h);ctx.stroke();ctx.beginPath();ctx.moveTo(0,cy+k*s);ctx.lineTo(w,cy+k*s);ctx.stroke()}ctx.strokeStyle="#607589";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,cy);ctx.lineTo(w,cy);ctx.moveTo(cx,0);ctx.lineTo(cx,h);ctx.stroke();function pt(a,b,color,label){ctx.fillStyle=color;ctx.beginPath();ctx.arc(cx+a*s,cy-b*s,6,0,Math.PI*2);ctx.fill();ctx.font="13px Manrope";ctx.fillText(label,cx+a*s+9,cy-b*s-9)}ctx.strokeStyle="#1d5d8f";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+x*s,cy-y*s);ctx.stroke();pt(x,y,"#1d5d8f","z");pt(x,-y,"#e8b34c","z̄");$("xout").textContent=x.toFixed(1);$("yout").textContent=y.toFixed(1);$("complexRead").innerHTML=`z=${x.toFixed(1)}${y<0?" − ":" + "}${Math.abs(y).toFixed(1)}i<br>\\(|z|=${Math.hypot(x,y).toFixed(3)}\\), \\(\\arg z=${Math.atan2(y,x).toFixed(3)}\\) rad`;renderMath();}
+["xrange","yrange"].forEach(id=>$(id).addEventListener("input",drawArgand));drawArgand();
+$("calcComplex").onclick=()=>{let x=+$("calcx").value,y=+$("calcy").value;if(!Number.isFinite(x+y)||(!x&&!y)){$("calcResult").textContent="El argumento del cero no está definido.";return}let t=Math.atan2(y,x);$("calcResult").innerHTML=`\\(r=\\sqrt{${x}^2+${y}^2}=${Math.hypot(x,y).toFixed(6)}\\)<br>\\(\\operatorname{Arg}(z)=${t.toFixed(6)}\\text{ rad}=${(t*180/Math.PI).toFixed(4)}^\\circ\\)<br>Cuadrante: ${x>0?(y>=0?"I":"IV"):(y>=0?"II":"III")}`;renderMath();};
+$("showRootSolution").onclick=()=>$("rootSolution").classList.toggle("hide");
+
+const pollOpts=["−1 + 2i","2i","2","1 + 2i"];
+$("pollOptions").innerHTML=pollOpts.map((v,i)=>`<button class="option" data-v="${i}">${"ABCD"[i]}. ${v}</button>`).join("");
+$("pollOptions").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("pollOptions").querySelectorAll("button").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");b.dataset.chosen="1";});
+$("pollSend").onclick=async()=>{if(!user||!studentName){toast("Primero entra a la sesión.");return}let b=$("pollOptions").querySelector("[data-chosen='1']");if(!b){toast("Selecciona una opción.");return}try{await set(roomChild(`pollVotes/${user.uid}`),{uid:user.uid,name:studentName,choice:+b.dataset.v,createdAt:serverTimestamp()});$("pollMsg").textContent="Voto registrado.";voted=true;}catch(e){toast("No se pudo registrar el voto: "+e.message)}};
+function listenVotes(){if(votesUnsub)votesUnsub();votesUnsub=onValue(roomChild("pollVotes"),snap=>{let counts=[0,0,0,0];Object.values(snap.val()||{}).forEach(d=>{let v=d.choice;if(Number.isInteger(v)&&v>=0&&v<4)counts[v]++});$("pollResults").innerHTML=counts.map((n,i)=>`<div class="card"><strong>${"ABCD"[i]}</strong><div style="font-size:25px">${n}</div><span class="small muted">votos</span></div>`).join("");});}
+async function join(){let name=$("studentName").value.trim();if(name.length<3){toast("Escribe tu nombre completo.");return}try{if(!auth.currentUser)await signInAnonymously(auth);user=auth.currentUser;studentName=name;await update(roomChild(`participants/${user.uid}`),{uid:user.uid,name,joinedAt:serverTimestamp(),lastSeen:serverTimestamp()});$("joinStatus").textContent=`Conectado como ${name}`;$("joinBtn").textContent="Conectado";$("joinBtn").disabled=true;listenVotes();listenRoom();listenLeaderboard();renderQuiz();toast("Ya estás dentro de la sala.");}catch(e){$("joinStatus").textContent="Error de conexión: "+e.message;}}
+$("joinBtn").onclick=join;
+function listenRoom(){if(roomUnsub)roomUnsub();roomUnsub=onValue(roomChild("quizOpen"),s=>{if(s.val()===true)listenQuiz();else if(quizUnsub){quizUnsub();quizUnsub=null;$("quizArea").innerHTML="<p>El docente cerró la práctica.</p>";}});}
+function listenQuiz(){if(quizUnsub)return;quizUnsub=onValue(roomChild("live/quiz"),s=>{let d=s.val();if(d&&d.open){$("quizArea").innerHTML=`<p><strong>${d.title||"Práctica abierta por el docente"}</strong></p><p>${d.question||"Revisa el ejercicio en pantalla."}</p><p class="small muted">Selecciona tu respuesta y confirma.</p><div id="liveChoices">${(d.options||[]).map((o,i)=>`<button class="option" data-i="${i}">${"ABCD"[i]}. ${o}</button>`).join("")}</div><button id="sendLive">Enviar respuesta</button><p id="liveMsg"></p>`;let chosen=null;document.querySelectorAll("#liveChoices button").forEach(b=>b.onclick=()=>{chosen=+b.dataset.i;document.querySelectorAll("#liveChoices button").forEach(x=>x.classList.remove("selected"));b.classList.add("selected")});$("sendLive").onclick=async()=>{if(chosen===null){toast("Elige una opción.");return}await update(roomChild(`answers/${user.uid}`),{uid:user.uid,name:studentName,choice:chosen,submittedAt:serverTimestamp()});$("liveMsg").textContent="Respuesta enviada. Espera la revisión del grupo.";};}else $("quizArea").innerHTML="<p>El docente aún no ha abierto una actividad.</p>";});}
+const bank=[
+["¿Cuál es la unidad imaginaria?","−1","i, con i²=−1","√−1 como número real","0",1,"Por definición i²=−1. No existe un número real cuyo cuadrado sea −1."],
+["Si z=4−3i, ¿cuál es Re(z)?","−3","3","4","4−3i",2,"En z=a+bi, la parte real es a. Aquí a=4."],
+["El conjugado de 2+5i es…","2−5i","−2+5i","−2−5i","5+2i",0,"El conjugado conserva la parte real y cambia el signo de la parte imaginaria."],
+["El módulo de 3+4i es…","7","1","5","25",2,"|z|=√(3²+4²)=√25=5."],
+["¿Cuál es el punto que representa −2+3i?","(3,−2)","(−2,3)","(−2,−3)","(2,3)",1,"La coordenada horizontal es la parte real −2 y la vertical la parte imaginaria 3."],
+["(2+i)+(3−4i) es…","5−3i","5+5i","−1−3i","6−4i",0,"Se suman por separado las partes reales e imaginarias: 2+3=5 e i−4i=−3i."],
+["(1+i)(1−i) vale…","2i","0","2","1−i",2,"Es una diferencia de cuadrados: 1−i²=1−(−1)=2."],
+["El inverso de 1+i es…","1+i","(1−i)/2","(1+i)/2","1−i",1,"1/(1+i)=(1−i)/((1+i)(1−i))=(1−i)/2."],
+["La distancia entre z=1+i y w=4+5i es…","3","4","5","√34",2,"|z−w|=|−3−4i|=√(9+16)=5."],
+["El módulo de −1+√3 i es…","1","2","√3","4",1,"√(1+3)=2."],
+["El argumento principal de −1+√3 i es…","π/3","−π/3","2π/3","−2π/3",2,"El punto está en el segundo cuadrante y el ángulo de referencia es π/3; por tanto 2π/3."],
+["La forma exponencial de 2(cos π/3+i sen π/3) es…","2e^(iπ/3)","e^(i2π/3)","2e^(iπ)","2e^(−iπ/3)",0,"La forma polar r(cos θ+i sen θ) equivale a re^(iθ)."],
+["Si |z|=3 y |w|=4, entonces |zw|=…","7","1","12","√7",2,"El módulo es multiplicativo: |zw|=|z||w|=3·4=12."],
+["Al dividir dos complejos en forma polar, los argumentos…","se suman","se restan","se multiplican","se dividen",1,"El cociente tiene argumento θ₁−θ₂."],
+["Multiplicar por i produce una rotación de…","45°","90° antihorario","90° horario","180°",1,"i=e^(iπ/2), por lo que multiplica el módulo por 1 y suma π/2 al argumento."],
+["(1+i)^4 es…","4","−4","4i","−4i",1,"1+i=√2e^(iπ/4); elevar a la cuarta da 4e^(iπ)=−4."],
+["Las raíces cúbicas de 8 tienen módulo…","8","4","2","√8",2,"El módulo de cada raíz es la raíz cúbica del módulo: ∛8=2."],
+["¿Cuántas raíces n-ésimas distintas tiene un complejo no nulo?","n","n+1","2n","Infinitas",0,"Los argumentos (θ+2kπ)/n producen n valores distintos para k=0,…,n−1."],
+["Si z=2e^(iπ/6), entonces z²=…","4e^(iπ/3)","2e^(iπ/3)","4e^(iπ/12)","4e^(iπ)",0,"De Moivre: se eleva el módulo al cuadrado y se duplica el argumento."],
+["El argumento principal se elige usualmente en…","[0,2π)","(−π,π]","(−∞,∞)","[−π,π)",1,"Esta convención fija un único representante, con π incluido y −π excluido."],
+["Para z=−3−3i, el argumento principal es…","π/4","−π/4","3π/4","−3π/4",3,"El punto está en el tercer cuadrante; el argumento principal equivalente es −3π/4."],
+["Las raíces cuartas de −16 tienen módulo…","4","2","16","√2",1,"El módulo es ⁴√16=2."],
+["Si z=re^(iθ), la raíz n-ésima k es…","r^(1/n)e^(i(θ+2kπ)/n)","r^ne^(inθ)","re^(iθ/n) solamente","r^(1/n)e^(iθ+2kπ)",0,"Se extrae raíz n-ésima al módulo y se divide entre n cada argumento θ+2kπ."],
+["La señal A cos(ωt+φ) puede escribirse como…","Re{Ae^(iφ)e^(iωt)}","Im{Ae^(iφ)}","Ae^(ωt)","Re{A+φi}",0,"Por Euler, la parte real de Ae^(i(ωt+φ)) es A cos(ωt+φ)."],
+["Si se multiplica z por e^(iπ), geométricamente…","se rota 90°","se refleja respecto al eje real","se rota 180° alrededor del origen","se duplica el módulo",2,"e^(iπ)=−1; multiplicar por −1 rota el vector media vuelta sin cambiar su módulo."]
+];
+function renderQuiz(){if(!$("quizArea"))return;let q=bank[qIndex];$("quizArea").innerHTML=`<div class="kicker">Nivel ${Math.floor(qIndex/5)+1} · Reactivo ${qIndex+1} de 25</div><h3>${q[0]}</h3><div id="quizOptions">${q.slice(1,5).map((o,i)=>`<button class="option" data-i="${i}">${"ABCD"[i]}. ${o}</button>`).join("")}</div><button id="checkAnswer">Comprobar respuesta</button> <button id="nextQuestion" class="secondary" disabled>Siguiente</button><p id="explain" class="small"></p>`;let selected=null;document.querySelectorAll("#quizOptions button").forEach(b=>b.onclick=()=>{selected=+b.dataset.i;document.querySelectorAll("#quizOptions button").forEach(x=>x.classList.remove("selected"));b.classList.add("selected")});$("checkAnswer").onclick=async()=>{if(selected===null){toast("Selecciona una opción.");return}let ok=selected===q[5];if(ok)score+=10;$("score").textContent=score;$("explain").innerHTML=`<strong class="${ok?"good":"bad"}">${ok?"Correcto. +10 puntos.":"Respuesta incorrecta."}</strong><br>${q[6]}`;$("checkAnswer").disabled=true;$("nextQuestion").disabled=false;if(user)try{await set(push(roomChild("practice")),{uid:user.uid,name:studentName,index:qIndex,correct:ok,points:ok?10:0,createdAt:serverTimestamp()})}catch(e){console.warn(e)}};$("nextQuestion").onclick=()=>{qIndex=(qIndex+1)%bank.length;$("quizProgress").textContent=`${Math.min(qIndex,25)} de 25 reactivos`;renderQuiz()};renderMath();}
+$("quizArea").innerHTML="<p class='muted'>Únete a la sesión para iniciar el banco de 25 reactivos.</p>";
+$("wordSend").onclick=async()=>{let w=$("wordInput").value.trim();if(!w||!user){toast("Entra a la sesión y escribe una palabra.");return}try{await set(push(roomChild("words")),{uid:user.uid,name:studentName,word:w.slice(0,50),createdAt:serverTimestamp()});$("wordInput").value="";toast("Aportación enviada.");}catch(e){toast("No se pudo enviar: "+e.message)}};
+function listenLeaderboard(){onValue(roomChild("practice"),snap=>{let m={};Object.values(snap.val()||{}).forEach(x=>{m[x.uid]??={name:x.name,score:0};m[x.uid].score+=x.points||0});let arr=Object.values(m).sort((a,b)=>b.score-a.score).slice(0,5);$("leaderboard").innerHTML=arr.length?arr.map((x,i)=>`<p>${["🥇","🥈","🥉","4.","5."][i]} <strong>${escapeHtml(x.name)}</strong> — ${x.score} pts</p>`).join(""):"Aún no hay resultados registrados.";});onValue(roomChild("words"),snap=>{$("wordCloud").innerHTML=Object.values(snap.val()||{}).slice(-30).map(d=>`<span class="pill" style="border-color:#b8d5e3;color:#1d5d8f">${escapeHtml(d.word)}</span>`).join("")});}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+$("closePanel").onclick=()=>$("teacherPanel").classList.remove("open");
+$("teacherLoginBtn").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("teacherEmail").value,$("teacherPass").value);$("teacherAuthMsg").textContent="Autenticación correcta."; }catch(e){$("teacherAuthMsg").textContent="No se pudo autenticar: "+e.message;}};
+onAuthStateChanged(auth,u=>{if(u){user=u;isTeacher=!!u.email&&u.email.toLowerCase()==="d.adrian.cerda@unii.edu.mx";if(isTeacher){$("teacherLogin").classList.add("hide");$("teacherTools").classList.remove("hide");listenTeacherData();initTeacherPanel();}else if(!u.isAnonymous){$("teacherAuthMsg").textContent="Cuenta sin autorización docente.";}}$("dbdot").style.background=u?"#32b77b":"#e5ad42";$("dbstatus").textContent=u?"Autenticado · RTDB":"Conectando…";});
+function listenTeacherData(){onValue(roomChild("participants"),s=>{$("participants").innerHTML=Object.values(s.val()||{}).map(d=>`<p>${escapeHtml(d.name||"Alumno")}</p>`).join("")||"Sin participantes";});onValue(roomChild("pollVotes"),s=>{$("teacherVotes").textContent=`${Object.keys(s.val()||{}).length} votos registrados.`;});}
+$("openQuiz").onclick=async()=>{if(!isTeacher)return;let q=bank[0];try{await set(roomChild("live/quiz"),{open:true,exerciseId:"r1",level:1,title:"Reto de números complejos",question:q[0],options:q.slice(1,5),correctIndex:q[5],openedAt:serverTimestamp()});await update(roomRef,{quizOpen:true,updatedAt:serverTimestamp()});toast("Actividad abierta.");}catch(e){toast("Error: "+e.message)}};
+$("closeQuiz").onclick=async()=>{if(!isTeacher)return;await update(roomChild("live/quiz"),{open:false});await update(roomRef,{quizOpen:false,updatedAt:serverTimestamp()});toast("Actividad cerrada.");};
+$("newRoom").onclick=()=>toast("Para una nueva sesión, cambia ROOM_ID y las reglas de acceso de la sala correspondiente.");
+$("teacherLogout").onclick=async()=>{await signOut(auth);location.reload();};
+function buildStudentUrl(){
+  const url=new URL("https://adriancerda-unii.github.io/CalculoIII_unii/s01-complejos.html");
+  url.searchParams.set("student","1");
+  url.searchParams.set("room",ROOM_ID);
+  return url.toString();
+}
+async function generateAccessQR(){
+  const link=$("studentLink"), canvas=$("qr"), hint=$("qrhint"), url=buildStudentUrl();
+  link.href=url; link.textContent=url;
+  if(!window.QRCode || typeof window.QRCode.toCanvas!=="function"){
+    const img=document.createElement("img");
+    img.src="https://api.qrserver.com/v1/create-qr-code/?size=230x230&data="+encodeURIComponent(url);
+    img.alt="Código QR para entrar a la sesión";
+    img.width=230; img.height=230;
+    canvas.replaceWith(img);
+    hint.textContent="Código QR listo (imagen alternativa).";
+    return;
+  }
+  try{
+    await window.QRCode.toCanvas(canvas,url,{width:230,margin:2,errorCorrectionLevel:"H",color:{dark:"#10263f",light:"#ffffff"}});
+    hint.textContent="Código QR listo. Escanéalo para abrir la sesión.";
+  }catch(error){hint.textContent="No se pudo generar el QR. Usa el enlace de alumno.";console.error("QR:",error);}
+}
+$("downloadQR").onclick=()=>{
+  const canvas=$("qr");
+  if(canvas && canvas.toDataURL){
+    const a=document.createElement("a");a.href=canvas.toDataURL("image/png");a.download="calculo-iii-s01-acceso.png";document.body.appendChild(a);a.click();a.remove();
+    return;
+  }
+  const img=document.querySelector('img[alt="Código QR para entrar a la sesión"]');
+  if(img){const a=document.createElement("a");a.href=img.src;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove();return;}
+  toast("El QR todavía no está disponible.");
+};
+// El QR se construye al cargar la página y no depende de Firebase ni de iniciar la sala.
+generateAccessQR();
+async function init(){try{if(!auth.currentUser)await signInAnonymously(auth);user=auth.currentUser;listenVotes();}catch(e){$("dbstatus").textContent="Revisa reglas de Firebase";$("joinStatus").textContent=e.message;console.error(e)}}
+init();
+
+// ---------- Ventana dedicada del panel docente (?teacher=1) ----------
+const teacherWindowMode = new URLSearchParams(window.location.search).get("teacher") === "1";
+if (teacherWindowMode) {
+  document.body.classList.add("teacher-mode");
+  $("teacherPanel").classList.add("open");
+  $("closePanel").onclick = () => window.close();
+}
+
+// ---------- Catálogo de ejercicios y retos ----------
+const exerciseCatalog = bank.map((q, i) => ({
+  id: "r" + (i + 1),
+  title: "Reactivo " + (i + 1),
+  level: Math.floor(i / 5) + 1,
+  question: q[0],
+  options: q.slice(1, 5),
+  correctIndex: q[5]
+}));
+
+let openExerciseId = null;
+
+function renderExercises() {
+  const holder = $("exercisesList");
+  if (!holder) return;
+  holder.innerHTML = exerciseCatalog.map(ex => {
+    const isOpen = openExerciseId === ex.id;
+    return `<div class="exrow ${isOpen ? "exopen" : ""}">
+      <h5>${escapeHtml(ex.title)} · Nivel ${ex.level}</h5>
+      <p class="small muted" style="margin:0 0 6px">${escapeHtml(ex.question)}</p>
+      <div class="exlevel">
+        <label class="small">Nivel
+          <select data-level="${ex.id}">${[1, 2, 3, 4, 5].map(n => `<option value="${n}" ${n === ex.level ? "selected" : ""}>Nivel ${n}</option>`).join("")}</select>
+        </label>
+        <span class="small ${isOpen ? "good" : "muted"}">${isOpen ? "🟢 Abierto" : "⚪ Cerrado"}</span>
+      </div>
+      <button class="secondary" style="padding:7px 12px" data-act="open" data-id="${ex.id}" ${isOpen ? "disabled" : ""}>Abrir</button>
+      <button class="secondary" style="padding:7px 12px" data-act="close" data-id="${ex.id}" ${isOpen ? "" : "disabled"}>Cerrar</button>
+    </div>`;
+  }).join("");
+  holder.querySelectorAll("button[data-act]").forEach(btn => {
+    btn.onclick = () => teacherExerciseAction(btn.dataset.id, btn.dataset.act);
+  });
+}
+
+async function teacherExerciseAction(id, act) {
+  if (!isTeacher) { toast("Inicia sesión docente."); return; }
+  const ex = exerciseCatalog.find(e => e.id === id);
+  if (!ex) return;
+  try {
+    if (act === "open") {
+      const sel = document.querySelector(`select[data-level="${id}"]`);
+      const level = sel ? +sel.value : ex.level;
+      await set(roomChild("live/quiz"), {
+        open: true,
+        exerciseId: ex.id,
+        level: level,
+        title: `${ex.title} · Nivel ${level}`,
+        question: ex.question,
+        options: ex.options,
+        correctIndex: ex.correctIndex,
+        openedAt: serverTimestamp()
+      });
+      await update(roomRef, { quizOpen: true, updatedAt: serverTimestamp() });
+      toast(`${ex.title} abierto (nivel ${level}).`);
+    } else {
+      await update(roomChild("live/quiz"), { open: false });
+      await update(roomRef, { quizOpen: false, updatedAt: serverTimestamp() });
+      toast("Reto cerrado.");
+    }
+  } catch (e) {
+    toast("No se pudo actualizar: " + e.message);
+  }
+}
+
+function initTeacherPanel() {
+  renderExercises();
+  onValue(roomChild("live/quiz"), snap => {
+    const d = snap.val() || {};
+    openExerciseId = d.open ? (d.exerciseId || "legacy") : null;
+    renderExercises();
+  });
+  onValue(roomChild("session"), snap => {
+    const d = snap.val() || {};
+    const st = $("sessionStatus");
+    if (st) st.textContent = d.closed ? "🔒 Sesión cerrada. Los estudiantes ya no pueden responder." : "🟢 Sesión abierta.";
+  });
+  const closeBtn = $("closeSession");
+  if (closeBtn) closeBtn.onclick = async () => {
+    if (!isTeacher) { toast("Inicia sesión docente."); return; }
+    try {
+      await update(roomChild("live/quiz"), { open: false });
+      await update(roomRef, { quizOpen: false, updatedAt: serverTimestamp() });
+      await set(roomChild("session"), { closed: true, closedAt: serverTimestamp() });
+      toast("Sesión de clase cerrada.");
+    } catch (e) {
+      toast("No se pudo cerrar: " + e.message);
+    }
+  };
+}
+
+renderExercises();
+
+// Aviso de sesión cerrada para estudiantes
+onValue(roomChild("session"), snap => {
+  const d = snap.val() || {};
+  if (d.closed) {
+    const area = $("quizArea");
+    if (area) area.innerHTML = "<p class='bad'>El docente cerró la sesión de clase. Ya no se reciben respuestas.</p>";
+  }
+});
+</script>
+</body></html>
