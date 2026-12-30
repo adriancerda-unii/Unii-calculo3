@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
 <title>Cálculo III · Sesión 1 · UNII</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -260,7 +261,7 @@ $("closeQuiz").onclick=async()=>{if(!isTeacher)return;await update(roomChild("li
 $("newRoom").onclick=()=>toast("Para una nueva sesión, cambia ROOM_ID y las reglas de acceso de la sala correspondiente.");
 $("teacherLogout").onclick=async()=>{await signOut(auth);location.reload();};
 function buildStudentUrl(){
-  const url=new URL("https://adriancerda-unii.github.io/CalculoIII_unii/s01-complejos.html");
+  const url=new URL("s01-complejos.html", location.href);
   url.searchParams.set("student","1");
   url.searchParams.set("room",ROOM_ID);
   return url.toString();
