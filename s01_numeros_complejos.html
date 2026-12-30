@@ -202,7 +202,7 @@ const roomRef=ref(db,ROOM_PATH);
 const roomChild=(name)=>ref(db,`${ROOM_PATH}/${name}`);
 const toast=m=>{$("toast").textContent=m;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",2800)};
 function renderMath(){if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:"\\(",right:"\\)",display:false},{left:"\\[",right:"\\]",display:true}],throwOnError:false});}
-function showSlide(i){slideIndex=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,j)=>s.classList.toggle("active",j===slideIndex));$("counter").textContent=`${slideIndex+1} / ${slides.length}`;$("bar").style.width=`${(slideIndex+1)/slides.length*100}%`; $("prev").disabled=slideIndex===0;$("next").disabled=slideIndex===slides.length-1;renderMath();}
+function showSlide(i){slideIndex=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,j)=>s.classList.toggle("active",j===slideIndex));$("counter").textContent=`${slideIndex+1} / ${slides.length}`;$("bar").style.width=`${(slideIndex+1)/slides.length*100}%`; $("prev").disabled=slideIndex===0;$("next").disabled=slideIndex===slides.length-1;renderMath();if(isTeacher&&user)set(roomChild("currentSlide"),slideIndex).catch(e=>console.warn(e));}
 $("prev").onclick=()=>showSlide(slideIndex-1);$("next").onclick=()=>showSlide(slideIndex+1);
 document.addEventListener("keydown",e=>{if(e.key==="ArrowRight")showSlide(slideIndex+1);if(e.key==="ArrowLeft")showSlide(slideIndex-1)});
 function drawArgand(){const c=$("argand"),ctx=c.getContext("2d"),x=+$("xrange").value,y=+$("yrange").value,w=c.width,h=c.height,s=29,cx=w/2,cy=h/2;ctx.clearRect(0,0,w,h);ctx.strokeStyle="#e3eaf0";ctx.lineWidth=1;for(let k=-7;k<=7;k++){ctx.beginPath();ctx.moveTo(cx+k*s,0);ctx.lineTo(cx+k*s,h);ctx.stroke();ctx.beginPath();ctx.moveTo(0,cy+k*s);ctx.lineTo(w,cy+k*s);ctx.stroke()}ctx.strokeStyle="#607589";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,cy);ctx.lineTo(w,cy);ctx.moveTo(cx,0);ctx.lineTo(cx,h);ctx.stroke();function pt(a,b,color,label){ctx.fillStyle=color;ctx.beginPath();ctx.arc(cx+a*s,cy-b*s,6,0,Math.PI*2);ctx.fill();ctx.font="13px Manrope";ctx.fillText(label,cx+a*s+9,cy-b*s-9)}ctx.strokeStyle="#1d5d8f";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+x*s,cy-y*s);ctx.stroke();pt(x,y,"#1d5d8f","z");pt(x,-y,"#e8b34c","z̄");$("xout").textContent=x.toFixed(1);$("yout").textContent=y.toFixed(1);$("complexRead").innerHTML=`z=${x.toFixed(1)}${y<0?" − ":" + "}${Math.abs(y).toFixed(1)}i<br>\\(|z|=${Math.hypot(x,y).toFixed(3)}\\), \\(\\arg z=${Math.atan2(y,x).toFixed(3)}\\) rad`;renderMath();}
@@ -255,7 +255,7 @@ $("closePanel").onclick=()=>$("teacherPanel").classList.remove("open");
 $("teacherLoginBtn").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("teacherEmail").value,$("teacherPass").value);$("teacherAuthMsg").textContent="Autenticación correcta."; }catch(e){$("teacherAuthMsg").textContent="No se pudo autenticar: "+e.message;}};
 onAuthStateChanged(auth,u=>{if(u){user=u;isTeacher=!!u.email&&u.email.toLowerCase()==="d.adrian.cerda@unii.edu.mx";if(isTeacher){$("teacherLogin").classList.add("hide");$("teacherTools").classList.remove("hide");listenTeacherData();initTeacherPanel();}else if(!u.isAnonymous){$("teacherAuthMsg").textContent="Cuenta sin autorización docente.";}}$("dbdot").style.background=u?"#32b77b":"#e5ad42";$("dbstatus").textContent=u?"Autenticado · RTDB":"Conectando…";});
 function listenTeacherData(){onValue(roomChild("participants"),s=>{$("participants").innerHTML=Object.values(s.val()||{}).map(d=>`<p>${escapeHtml(d.name||"Alumno")}</p>`).join("")||"Sin participantes";});onValue(roomChild("pollVotes"),s=>{$("teacherVotes").textContent=`${Object.keys(s.val()||{}).length} votos registrados.`;});}
-$("openQuiz").onclick=async()=>{if(!isTeacher)return;let q=bank[0];try{await set(roomChild("live/quiz"),{open:true,exerciseId:"r1",level:1,title:"Reto de números complejos",question:q[0],options:q.slice(1,5),correctIndex:q[5],openedAt:serverTimestamp()});await update(roomRef,{quizOpen:true,updatedAt:serverTimestamp()});toast("Actividad abierta.");}catch(e){toast("Error: "+e.message)}};
+$("openQuiz").onclick=async()=>{if(!isTeacher)return;let q=bank[0];try{await set(roomChild("live/quiz"),{open:true,exerciseId:"r1",level:1,title:"Reto de números complejos",question:q[0],options:q.slice(1,5),openedAt:serverTimestamp()});await update(roomRef,{quizOpen:true,updatedAt:serverTimestamp()});toast("Actividad abierta.");}catch(e){toast("Error: "+e.message)}};
 $("closeQuiz").onclick=async()=>{if(!isTeacher)return;await update(roomChild("live/quiz"),{open:false});await update(roomRef,{quizOpen:false,updatedAt:serverTimestamp()});toast("Actividad cerrada.");};
 $("newRoom").onclick=()=>toast("Para una nueva sesión, cambia ROOM_ID y las reglas de acceso de la sala correspondiente.");
 $("teacherLogout").onclick=async()=>{await signOut(auth);location.reload();};
@@ -294,7 +294,7 @@ $("downloadQR").onclick=()=>{
 };
 // El QR se construye al cargar la página y no depende de Firebase ni de iniciar la sala.
 generateAccessQR();
-async function init(){try{if(!auth.currentUser)await signInAnonymously(auth);user=auth.currentUser;listenVotes();}catch(e){$("dbstatus").textContent="Revisa reglas de Firebase";$("joinStatus").textContent=e.message;console.error(e)}}
+async function init(){try{if(!auth.currentUser)await signInAnonymously(auth);user=auth.currentUser;listenVotes();onValue(roomChild("currentSlide"),s=>{const idx=s.val();if(!isTeacher&&typeof idx==="number")showSlide(idx);});}catch(e){$("dbstatus").textContent="Revisa reglas de Firebase";$("joinStatus").textContent=e.message;console.error(e)}}
 init();
 
 // ---------- Ventana dedicada del panel docente (?teacher=1) ----------
@@ -355,7 +355,6 @@ async function teacherExerciseAction(id, act) {
         title: `${ex.title} · Nivel ${level}`,
         question: ex.question,
         options: ex.options,
-        correctIndex: ex.correctIndex,
         openedAt: serverTimestamp()
       });
       await update(roomRef, { quizOpen: true, updatedAt: serverTimestamp() });
